@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประกาศคะแนนสอบปลายภาค ม.1</title>
+    <!-- Google Fonts: Sarabun -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* CSS Variables โทนสีกรมท่า (Navy Blue) */
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* Navbar & Header */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+        }
+        .search-container input {
+            width: 100%;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        .search-container input:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+        .search-container i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Main Content & Grid */
+        main {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .stats-bar {
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-align: right;
+        }
+
+        /* Table Styles (แทนที่ Card เดิม) */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            min-width: 800px; /* ให้ตารางเลื่อนได้ถ้าจอเล็กกว่า 800px */
+        }
+        
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        
+        tr:hover {
+            background-color: #f9fafb;
+            transition: var(--transition);
+        }
+
+        .text-left { text-align: left; }
+        .student-info { display: flex; flex-direction: column; }
+        .student-name { font-weight: 600; color: var(--text-main); font-size: 1.1rem;}
+        .student-id { font-size: 0.85rem; color: var(--text-muted); margin-top: 3px; }
+
+        .score-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* สถานะผ่าน/ไม่ผ่าน */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+        .bg-pass { background-color: var(--secondary); }
+        .bg-fail { background-color: var(--danger); }
+        .text-pass { color: var(--secondary); }
+        .text-fail { color: var(--danger); }
+
+        /* Loading Spinner */
+        .loader-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header-content { flex-direction: column; align-items: stretch; }
+            .search-container { max-width: 100%; }
+            .stats-bar { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- URL ของ Web App -->
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyjloPK-UNw5LHeWCQq5ITX6X1-tqHKSeIns9skEYRQ7OggN8mPdUYvQSiMPfGskGr1/exec";
+    </script>
+
+    <!-- Loading Overlay -->
+    <div id="loader" class="loader-overlay">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px; font-weight: 500; color: var(--primary);">กำลังดึงข้อมูลคะแนน...</p>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div>
+                <h1><i class="fa-solid fa-square-poll-vertical"></i> ประกาศคะแนนสอบปลายภาค ม.1</h1>
+                <p style="color: rgba(255,255,255,0.85); margin-top: 5px; font-size: 1.1rem;">
+                    <i class="fa-solid fa-chalkboard-user"></i> คุณครู นทีธร เหล่าโสด
+                </p>
+            </div>
+            <div class="search-container">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="searchInput" placeholder="ค้นหาชื่อ หรือ รหัสนักเรียน..." onkeyup="handleSearch()">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="stats-bar">
+            จำนวนนักเรียนทั้งหมด <span id="studentCount">0</span> คน
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="text-left">ชื่อ - สกุล</th>
+                        <th>คะแนนวิชาสังคม (เต็ม 30)</th>
+                        <th>คะแนนวิชาประวัติศาสตร์ (เต็ม 30)</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- ข้อมูลตารางจะถูกแทรกที่นี่ -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let allData = [];
+
+        // ทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        window.onload = () => {
+            fetchData();
+        };
+
+        // ฟังก์ชันดึงข้อมูลจาก Google Sheet
+        async function fetchData() {
+            // ป้องกัน Error เมื่อเปิดในโหมด Preview (นอกระบบ Google Apps Script)
+            if (WEB_APP_URL === "<?= webAppUrl ?>" || WEB_APP_URL.includes("<?=")) {
+                console.warn("โหมด Preview: ใช้ข้อมูลจำลองเนื่องจากไม่ได้รันผ่าน Google Apps Script");
+                // เปลี่ยนคะแนนตัวอย่างให้สอดคล้องกับคะแนนเต็ม 30
+                allData = [
+                    { studentId: "67001", name: "ด.ช. สมชาย เรียนดี", socialScore: 25, historyScore: 14 },
+                    { studentId: "67002", name: "ด.ญ. สมหญิง ตั้งใจ", socialScore: 12, historyScore: 28 },
+                    { studentId: "67003", name: "ด.ช. สมหมาย ขยันอ่าน", socialScore: 18, historyScore: 20 },
+                    { studentId: "67004", name: "ด.ญ. รักเรียน เพียรศึกษา", socialScore: 30, historyScore: 29 }
+                ];
+                renderTable(allData);
+                document.getElementById('loader').style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({}) // ส่งค่าว่างไปเพื่อให้อ่านข้อมูล
+                });
+                
+                const result = await response.json();
+                if (result.status === 'success') {
+                    allData = result.data;
+                    renderTable(allData);
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + result.message);
+                }
+            } catch (error) {
+                alert('ไม่สามารถเชื่อมต่อฐานข้อมูลได้');
+                console.error(error);
+            } finally {
+                document.getElementById('loader').style.display = 'none';
+            }
+        }
+
+        // ฟังก์ชันแสดงผลตารางข้อมูล
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            document.getElementById('studentCount').innerText = data.length;
+
+            if(data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                    <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom:1rem;"></i><br>ไม่พบข้อมูลนักเรียน</td></tr>`;
+                return;
+            }
+
+            data.forEach(student => {
+                const tr = `
+                    <tr>
+                        <td class="text-left">
+                            <div class="student-info">
+                                <span class="student-name">${student.name}</span>
+                                <span class="student-id">รหัส: ${student.studentId}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="score-value">
+                                ${student.socialScore}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="score-value">
+                                ${student.historyScore}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += tr;
+            });
+        }
+
+        // ฟังก์ชันค้นหาข้อมูลแบบ Real-time
+        function handleSearch() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allData.filter(s => 
+                s.name.toLowerCase().includes(keyword) || 
+                String(s.studentId).includes(keyword)
+            );
+            renderTable(filtered);
+        }
+    </script>
+</body>
+</html>
